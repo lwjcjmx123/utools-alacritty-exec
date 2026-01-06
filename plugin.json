@@ -1,0 +1,76 @@
+{
+  "name": "Alacritty 命令执行器",
+  "slug": "alacritty-executor",
+  "version": "1.0.0",
+  "description": "在 Alacritty 中自动执行复制的命令或打开路径",
+  "author": "your-name",
+  "homepage": "",
+  "logo": "logo.png",
+  "features": [
+    {
+      "code": "exec",
+      "explain": "alacritty执行命令|打开路径",
+      "cmds": ["alacritty", "ala"]
+    },
+    {
+      "code": "open_path",
+      "explain": "在Alacritty中打开",
+      "cmds": ["^\\/.+", "^~\\/.*", "^\\.\\/", "^[a-zA-Z]:\\\\.+"]
+    },
+    {
+      "code": "cursor_path",
+      "explain": "用 Cursor 打开路径",
+      "cmds": [
+        {
+          "type": "regex",
+          "label": "Cursor 打开",
+          "match": "/^(\\/|~\\/|\\.\\/|[a-zA-Z]:\\\\).+/",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      ]
+    },
+    {
+      "code": "clipboard_exec",
+      "explain": "在 Alacritty 中执行",
+      "cmds": [
+        {
+          "type": "over",
+          "label": "Alacritty 执行",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      ]
+    },
+    {
+      "code": "finder_open",
+      "explain": "在 Alacritty 中打开当前目录",
+      "cmds": [
+        {
+          "type": "window",
+          "label": "Alacritty 中打开",
+          "match": {
+            "app": ["Finder.app"]
+          }
+        }
+      ]
+    },
+    {
+      "code": "finder_cursor",
+      "explain": "用 Cursor 打开当前目录",
+      "cmds": [
+        {
+          "type": "window",
+          "label": "Cursor 打开",
+          "match": {
+            "app": ["Finder.app"]
+          }
+        }
+      ]
+    }
+  ],
+  "main": "index.html",
+  "preload": "preload.js",
+  "developmentMode": false,
+  "platform": ["darwin", "linux", "win32"]
+}

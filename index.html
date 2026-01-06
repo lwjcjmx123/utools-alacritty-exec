@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alacritty 命令执行器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+      min-width: 400px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .card h2 {
+      font-size: 18px;
+      color: #555;
+      margin-bottom: 15px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 14px;
+      resize: vertical;
+      margin-bottom: 15px;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #007AFF;
+    }
+    button {
+      background: #007AFF;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #0051D5;
+    }
+    button.secondary {
+      background: #fff;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+    button.secondary:hover {
+      background: #f5f5f5;
+    }
+    .switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .switch-label {
+      color: #555;
+      font-size: 14px;
+    }
+    .toggle {
+      position: relative;
+      width: 50px;
+      height: 26px;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 26px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #007AFF;
+    }
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+    .info {
+      color: #666;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .status {
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .status.info {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Alacritty 命令执行器</h1>
+    
+    <div class="card">
+      <h2>执行命令或路径</h2>
+      <div id="status"></div>
+      <textarea id="command" placeholder="输入命令或路径，例如：&#10;npm start&#10;~/projects/myapp&#10;/usr/local/bin"></textarea>
+      <button id="execute">在 Alacritty 中执行</button>
+      <button id="paste" class="secondary">从剪贴板粘贴</button>
+    </div>
+    
+    <div class="card">
+      <h2>自动执行设置</h2>
+      <div class="switch">
+        <span class="switch-label">复制命令后自动执行</span>
+        <label class="toggle">
+          <input type="checkbox" id="autoExec">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <p class="info">开启后，复制命令或路径时会自动在 Alacritty 中执行</p>
+    </div>
+    
+    <div class="card">
+      <h2>使用说明</h2>
+      <p class="info">
+        • 在 uTools 中输入 "alacritty" 或 "ala" 快速调用<br>
+        • 复制命令或路径后，直接调用本插件<br>
+        • 支持识别文件路径并自动打开<br>
+        • 支持常见命令：npm, yarn, git, python 等<br>
+        • Windows/Mac/Linux 均可使用
+      </p>
+    </div>
+  </div>
+  
+  <script>
+    const commandInput = document.getElementById('command');
+    const executeBtn = document.getElementById('execute');
+    const pasteBtn = document.getElementById('paste');
+    const autoExecToggle = document.getElementById('autoExec');
+    const statusDiv = document.getElementById('status');
+    
+    function showStatus(message, type = 'info') {
+      statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+      setTimeout(() => {
+        statusDiv.innerHTML = '';
+      }, 3000);
+    }
+    
+    function executeCommand() {
+      const cmd = commandInput.value.trim();
+      if (!cmd) {
+        showStatus('请输入命令或路径', 'error');
+        return;
+      }
+      
+      window.pluginApi.saveToHistory(cmd).then(() => {
+        window.pluginApi.execCommand(cmd);
+        showStatus('命令已发送到 Alacritty', 'success');
+        commandInput.value = '';
+      }).catch(err => {
+        showStatus('执行失败: ' + err.message, 'error');
+      });
+    }
+    
+    executeBtn.addEventListener('click', executeCommand);
+    
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await window.pluginApi.readClipboard();
+        commandInput.value = text;
+        showStatus('已从剪贴板粘贴', 'success');
+      } catch (err) {
+        showStatus('获取剪贴板内容失败', 'error');
+      }
+    });
+    
+    autoExecToggle.addEventListener('change', (e) => {
+      window.pluginApi.setAutoExec(e.target.checked).then(() => {
+        showStatus(e.target.checked ? '自动执行已开启' : '自动执行已关闭', 'success');
+      }).catch(err => {
+        showStatus('设置保存失败: ' + err.message, 'error');
+      });
+    });
+    
+    window.pluginApi.getAutoExec().then(enabled => {
+      autoExecToggle.checked = enabled;
+    }).catch(() => {});
+    
+    commandInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.metaKey) {
+        executeCommand();
+      }
+    });
+  </script>
+</body>
+</html>

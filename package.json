@@ -1,0 +1,19 @@
+{
+  "name": "utools-alacritty-exec",
+  "version": "1.0.0",
+  "description": "uTools plugin for executing commands in Alacritty",
+  "main": "service.js",
+  "scripts": {
+    "dev": "echo '开发模式: 将 utools-alacritty-exec 目录添加到 uTools 开发者模式'",
+    "build": "node build.js",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "utools",
+    "alacritty",
+    "terminal",
+    "command-execution"
+  ],
+  "author": "",
+  "license": "MIT"
+}
